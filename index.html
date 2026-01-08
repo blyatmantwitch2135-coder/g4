@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    
+    <!-- PWA / Mobile Capable -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#f8fafc">
+
+    <!-- SEO & Social Sharing -->
+    <title>AI Grading Assistant</title>
+    <meta name="description" content="Intelligent IB MYP assessment tool for teachers. Automate grading with privacy-focused AI.">
+    <meta property="og:title" content="AI Grading Assistant">
+    <meta property="og:description" content="Next-gen grading tool for teachers. Upload a rubric, drop student files, and get instant feedback.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1517842645767-c639042777db?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80">
+
+    <!-- Styles -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --glass-border: rgba(255, 255, 255, 0.4);
+        --glass-highlight: rgba(255, 255, 255, 0.5);
+        --glass-shadow: rgba(0, 0, 0, 0.05);
+      }
+
+      body {
+        font-family: 'Outfit', sans-serif;
+        background-color: #f8fafc;
+        color: #0f172a;
+        overflow-x: hidden;
+        min-height: 100vh;
+      }
+      
+      html { scroll-behavior: smooth; }
+      ::selection { background: rgba(56, 189, 248, 0.2); color: #0f172a; }
+
+      /* --- ALIVE BACKGROUND ANIMATIONS --- */
+      
+      @keyframes blob-bounce {
+        0% { transform: translate(0, 0) scale(1); }
+        33% { transform: translate(30px, -50px) scale(1.1); }
+        66% { transform: translate(-20px, 20px) scale(0.9); }
+        100% { transform: translate(0, 0) scale(1); }
+      }
+      
+      .animate-blob {
+        animation: blob-bounce 20s infinite ease-in-out;
+      }
+
+      @keyframes enter-up {
+        0% { opacity: 0; transform: translateY(20px) scale(0.96); filter: blur(4px); }
+        100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+      }
+
+      .animate-enter {
+        animation: enter-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        opacity: 0;
+      }
+
+      /* --- HYPER GLASS SYSTEM --- */
+
+      /* 
+         The "Liquid" Effect:
+         Lower opacity (0.35) allows more background to bleed through.
+         High blur maintains readability.
+      */
+      .glass-liquid {
+        background: rgba(255, 255, 255, 0.35); /* More see-through */
+        backdrop-filter: blur(40px) saturate(160%);
+        -webkit-backdrop-filter: blur(40px) saturate(160%);
+        border: 1px solid var(--glass-border);
+        box-shadow: 
+          0 20px 40px -10px rgba(0, 0, 0, 0.04),
+          0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+        transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), 
+                    background 0.4s ease, 
+                    box-shadow 0.4s ease;
+      }
+      
+      .glass-liquid:hover {
+        background: rgba(255, 255, 255, 0.45); /* Still translucent on hover */
+        box-shadow: 
+          0 40px 80px -20px rgba(50, 50, 93, 0.1),
+          0 0 0 1px rgba(255, 255, 255, 0.3) inset;
+        transform: translateY(-4px) scale(1.005);
+      }
+
+      /* Inputs: Deep, carved glass */
+      .glass-inset {
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.01);
+        transition: all 0.3s ease;
+      }
+      
+      .glass-inset:focus-within {
+        background: rgba(255, 255, 255, 0.5);
+        border-color: #38bdf8;
+        box-shadow: 
+          inset 0 1px 2px rgba(0, 0, 0, 0.01),
+          0 0 0 4px rgba(56, 189, 248, 0.15);
+      }
+
+      /* --- VIBRANT INTERACTIVE BUTTONS --- */
+
+      .glass-btn {
+        position: relative;
+        background: rgba(255, 255, 255, 0.4); /* Translucent buttons */
+        backdrop-filter: blur(20px) saturate(150%);
+        -webkit-backdrop-filter: blur(20px) saturate(150%);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        box-shadow: 
+          0 8px 20px -5px rgba(0, 0, 0, 0.05),
+          inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        color: #1e293b;
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        overflow: hidden;
+      }
+
+      /* Colorful shine sweep */
+      .glass-btn::after {
+        content: '';
+        position: absolute;
+        top: 0; left: -150%; width: 100%; height: 100%;
+        background: linear-gradient(
+          90deg, 
+          transparent, 
+          rgba(255, 255, 255, 0.4), 
+          transparent
+        );
+        transform: skewX(-20deg);
+        transition: left 0.5s ease;
+        pointer-events: none;
+      }
+
+      .glass-btn:hover {
+        background: rgba(255, 255, 255, 0.6);
+        transform: translateY(-2px);
+        box-shadow: 
+          0 15px 30px -5px rgba(56, 189, 248, 0.15),
+          inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        border-color: rgba(255, 255, 255, 0.8);
+      }
+
+      .glass-btn:hover::after {
+        left: 150%;
+        transition: left 0.7s ease;
+      }
+
+      .glass-btn:active {
+        transform: scale(0.97);
+        box-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.05);
+      }
+
+      /* Primary Variant */
+      .glass-btn-primary {
+        background: rgba(255, 255, 255, 0.5);
+        font-weight: 600;
+      }
+
+      /* Secondary Variant */
+      .glass-btn-secondary {
+        background: rgba(255, 255, 255, 0.15);
+        color: #475569;
+        border-color: rgba(255, 255, 255, 0.2);
+      }
+      
+      .glass-btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.35);
+        color: #1e293b;
+      }
+
+      ::-webkit-scrollbar { width: 0px; background: transparent; }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "@google/genai": "https://esm.sh/@google/genai@^1.34.0",
+    "lucide-react": "https://esm.sh/lucide-react@^0.562.0",
+    "vite": "https://esm.sh/vite@^7.3.1",
+    "@vitejs/plugin-react": "https://esm.sh/@vitejs/plugin-react@^5.1.2"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
